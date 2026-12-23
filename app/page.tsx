@@ -100,6 +100,11 @@ const getRowStyle = (status: string) => {
         textDecoration: 'none',
       };
     case 'confirmed':
+      return {
+        backgroundColor: '#f3f4f6',
+        color: '#374151',
+        textDecoration: 'none',
+      };
     default:
       return {
         backgroundColor: '#ffffff',
@@ -676,17 +681,17 @@ export default function ReservationDashboard() {
                     fontWeight: '600',
                     border: '1px solid #d1d5db',
                     backgroundColor: 
-                      item.status === 'confirmed' ? '#dcfce7' :
+                      item.status === 'confirmed' ? '#e5e7eb' :
                       item.status === 'cancelled' ? '#fee2e2' :
                       item.status === 'noshow' ? '#f3e8ff' : '#ffffff',
                     color: 
-                      item.status === 'confirmed' ? '#166534' :
+                      item.status === 'confirmed' ? '#374151' :
                       item.status === 'cancelled' ? '#991b1b' :
                       item.status === 'noshow' ? '#6b21a8' : '#374151',
                     cursor: 'pointer'
                   }}
                 >
-                  <option value="confirmed">확정</option>
+                  <option value="confirmed">착석</option>
                   <option value="cancelled">취소</option>
                   <option value="noshow">노쇼</option>
                 </select>
@@ -720,7 +725,7 @@ export default function ReservationDashboard() {
   // 2. 메인 예약현황 대시보드 화면
   return (
     <div style={{ padding: '24px', maxWidth: '1280px', margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-      {/* CSS 스티일 추가: 시계 아이콘 비활성화 */}
+      {/* CSS 스타일 추가: 시계 아이콘 비활성화 */}
       <style jsx global>{`
         input[type="time"]::-webkit-calendar-picker-indicator {
           display: none !important;
@@ -967,7 +972,7 @@ export default function ReservationDashboard() {
                       border: '1px solid #ccc', 
                       boxSizing: 'border-box', 
                       fontSize: '13px',
-                      WebkitAppearance: 'none' // 시계 아이콘 비활성화
+                      WebkitAppearance: 'none'
                     }}
                     required
                   />
