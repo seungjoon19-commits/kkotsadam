@@ -25,7 +25,7 @@ interface Reservation {
   staff_name?: string;
   created_at?: string;
   notes?: string;
-  status: 'confirmed' | 'cancelled' | 'noshow' | string;
+  status: 'pending' | 'seated' | 'confirmed' | 'cancelled' | 'noshow' | string;
 }
 
 // 고객 집계 데이터 타입
@@ -85,6 +85,8 @@ const shiftDate = (currentDateStr: string, offsetDays: number) => {
 };
 
 // 예약 상태별 행(Row) 스타일 계산 함수
+// - 착석 전(pending/기타): 흰 바탕 + 기본 글자색
+// - 착석(seated): 흰 바탕 + 옅은 회색 글자색
 const getRowStyle = (status: string) => {
   switch (status) {
     case 'cancelled':
@@ -99,12 +101,14 @@ const getRowStyle = (status: string) => {
         color: '#6b21a8',
         textDecoration: 'none',
       };
-    case 'confirmed':
+    case 'seated':
       return {
-        backgroundColor: '#f3f4f6',
-        color: '#374151',
+        backgroundColor: '#ffffff',
+        color: '#9ca3af',
         textDecoration: 'none',
       };
+    case 'pending':
+    case 'confirmed':
     default:
       return {
         backgroundColor: '#ffffff',
@@ -149,7 +153,7 @@ export default function ReservationDashboard() {
     guest_count: 2,
     manager: '',
     notes: '',
-    status: 'confirmed',
+    status: 'pending',
   });
 
   // 고객 관리 모달 상태
@@ -291,7 +295,7 @@ export default function ReservationDashboard() {
       guest_count: 2,
       manager: '',
       notes: '',
-      status: 'confirmed',
+      status: 'pending',
     });
     setIsModalOpen(true);
   };
@@ -309,7 +313,7 @@ export default function ReservationDashboard() {
       guest_count: guestNum,
       manager: (item.manager || item.staff_name || '').toUpperCase(),
       notes: item.notes || '',
-      status: item.status || 'confirmed',
+      status: item.status || 'pending',
     });
     setIsModalOpen(true);
   };
@@ -645,6 +649,7 @@ export default function ReservationDashboard() {
       ) : (
         list.map((item) => {
           const rowStyle = getRowStyle(item.status);
+          const normalizedStatus = item.status === 'confirmed' ? 'pending' : item.status;
 
           return (
             <div 
@@ -659,7 +664,7 @@ export default function ReservationDashboard() {
                 backgroundColor: rowStyle.backgroundColor,
                 color: rowStyle.color,
                 textDecoration: rowStyle.textDecoration,
-                transition: 'background-color 0.2s ease',
+                transition: 'color 0.2s ease, background-color 0.2s ease',
               }}
             >
               <div style={{ fontWeight: 'bold' }}>{item.reservation_time ? item.reservation_time.substring(0, 5) : '-'}</div>
@@ -672,7 +677,7 @@ export default function ReservationDashboard() {
 
               <div>
                 <select
-                  value={item.status}
+                  value={normalizedStatus}
                   onChange={(e) => handleStatusChange(item.id, e.target.value)}
                   style={{
                     padding: '4px 8px',
@@ -681,17 +686,18 @@ export default function ReservationDashboard() {
                     fontWeight: '600',
                     border: '1px solid #d1d5db',
                     backgroundColor: 
-                      item.status === 'confirmed' ? '#e5e7eb' :
-                      item.status === 'cancelled' ? '#fee2e2' :
-                      item.status === 'noshow' ? '#f3e8ff' : '#ffffff',
+                      normalizedStatus === 'seated' ? '#ffffff' :
+                      normalizedStatus === 'cancelled' ? '#fee2e2' :
+                      normalizedStatus === 'noshow' ? '#f3e8ff' : '#ffffff',
                     color: 
-                      item.status === 'confirmed' ? '#374151' :
-                      item.status === 'cancelled' ? '#991b1b' :
-                      item.status === 'noshow' ? '#6b21a8' : '#374151',
+                      normalizedStatus === 'seated' ? '#9ca3af' :
+                      normalizedStatus === 'cancelled' ? '#991b1b' :
+                      normalizedStatus === 'noshow' ? '#6b21a8' : '#374151',
                     cursor: 'pointer'
                   }}
                 >
-                  <option value="confirmed">착석</option>
+                  <option value="pending">예약</option>
+                  <option value="seated">착석</option>
                   <option value="cancelled">취소</option>
                   <option value="noshow">노쇼</option>
                 </select>
