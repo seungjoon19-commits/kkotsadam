@@ -160,6 +160,9 @@ export default function ReservationDashboard() {
   const [isCustomerModalOpen, setIsCustomerModalOpen] = useState<boolean>(false);
   const [customerSearchQuery, setCustomerSearchQuery] = useState<string>('');
 
+  // 요청사항 상세 보기 모달 상태
+  const [selectedNoteReservation, setSelectedNoteReservation] = useState<Reservation | null>(null);
+
   // 어제 / 내일 날짜 이동 처리
   const handlePrevDay = useCallback(() => {
     setSelectedDate((current) => shiftDate(current, -1));
@@ -172,7 +175,7 @@ export default function ReservationDashboard() {
   // 키보드 방향키 이동 이벤트 리스너
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isModalOpen || isCustomerModalOpen) return;
+      if (isModalOpen || isCustomerModalOpen || selectedNoteReservation) return;
 
       const activeElement = document.activeElement;
       const isInputFocused =
@@ -196,7 +199,7 @@ export default function ReservationDashboard() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isModalOpen, isCustomerModalOpen, handlePrevDay, handleNextDay]);
+  }, [isModalOpen, isCustomerModalOpen, selectedNoteReservation, handlePrevDay, handleNextDay]);
 
   // 세션 확인 및 로그인 상태 리스너 등록
   useEffect(() => {
@@ -275,7 +278,8 @@ export default function ReservationDashboard() {
       .eq('id', id);
 
     if (error) {
-      alert('상태 변경 중 오류가 발생했습니다.');
+      console.error('Status update error:', error);
+      alert(`상태 변경 중 오류가 발생했습니다: ${error.message}`);
     } else {
       setReservations((prev) =>
         prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
@@ -670,7 +674,17 @@ export default function ReservationDashboard() {
             >
               <div style={{ fontWeight: 'bold' }}>{item.reservation_time ? item.reservation_time.substring(0, 5) : '-'}</div>
               <div>{item.party_size ?? item.guest_count ?? 1}명</div>
-              <div style={{ fontWeight: '600' }}>{item.customer_name}</div>
+              <div
+                onClick={() => setSelectedNoteReservation(item)}
+                style={{
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  textDecoration: 'none',
+                }}
+                title="클릭하여 요청사항 보기"
+              >
+                {item.customer_name}
+              </div>
               <div style={{ fontSize: '13px' }}>{item.customer_phone ? formatPhoneNumber(item.customer_phone) : '-'}</div>
               <div style={{ fontSize: '13px', textTransform: 'uppercase' }}>{item.manager || item.staff_name || '-'}</div>
               <div style={{ fontSize: '12px', opacity: 0.75 }}>{item.created_at ? item.created_at.substring(0, 10) : '-'}</div>
@@ -1247,6 +1261,80 @@ export default function ReservationDashboard() {
                   </div>
                 ))
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 요청사항 상세 보기 모달 (성함 클릭 시) */}
+      {selectedNoteReservation && (
+        <div
+          onClick={() => setSelectedNoteReservation(null)}
+          style={{
+            position: 'fixed',
+            top: 0, left: 0, right: 0, bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            zIndex: 1100,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '12px',
+              padding: '20px',
+              width: '100%',
+              maxWidth: '400px',
+              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.15)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#111827' }}>
+                {selectedNoteReservation.customer_name}님 요청사항
+              </h3>
+              <span style={{ fontSize: '12px', color: '#6b7280' }}>
+                {selectedNoteReservation.reservation_time ? selectedNoteReservation.reservation_time.substring(0, 5) : ''} · {selectedNoteReservation.party_size ?? selectedNoteReservation.guest_count ?? 1}명
+              </span>
+            </div>
+
+            <div
+              style={{
+                backgroundColor: '#f9fafb',
+                border: '1px solid #e5e7eb',
+                borderRadius: '8px',
+                padding: '14px',
+                fontSize: '14px',
+                lineHeight: 1.6,
+                color: selectedNoteReservation.notes ? '#1f2937' : '#9ca3af',
+                whiteSpace: 'pre-wrap',
+                minHeight: '60px',
+                marginBottom: '16px',
+              }}
+            >
+              {selectedNoteReservation.notes || '등록된 요청사항이 없습니다.'}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setSelectedNoteReservation(null)}
+                style={{
+                  padding: '8px 18px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  backgroundColor: '#2563eb',
+                  color: '#ffffff',
+                  fontWeight: 'bold',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
+              >
+                닫기
+              </button>
             </div>
           </div>
         </div>
