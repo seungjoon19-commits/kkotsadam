@@ -349,7 +349,6 @@ export default function ReservationDashboard() {
       if (error) {
         alert('예약 수정 중 오류가 발생했습니다: ' + error.message);
       } else {
-        alert('예약 정보가 수정되었습니다.');
         setIsModalOpen(false);
         fetchReservations();
       }
@@ -362,7 +361,6 @@ export default function ReservationDashboard() {
       if (error) {
         alert('예약 등록 중 오류가 발생했습니다: ' + error.message);
       } else {
-        alert('예약이 성공적으로 등록되었습니다.');
         setIsModalOpen(false);
         fetchReservations();
       }
