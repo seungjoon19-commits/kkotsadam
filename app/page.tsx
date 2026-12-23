@@ -85,7 +85,7 @@ const shiftDate = (currentDateStr: string, offsetDays: number) => {
 };
 
 // 예약 상태별 행(Row) 스타일 계산 함수
-// - 착석 전(pending/기타): 흰 바탕 + 기본 글자색
+// - 착석 전(pending/기타): 흰 바탕 + 블랙 글자색
 // - 착석(seated): 흰 바탕 + 옅은 회색 글자색
 const getRowStyle = (status: string) => {
   switch (status) {
@@ -112,7 +112,7 @@ const getRowStyle = (status: string) => {
     default:
       return {
         backgroundColor: '#ffffff',
-        color: '#1f2937',
+        color: '#000000',
         textDecoration: 'none',
       };
   }
@@ -622,7 +622,7 @@ export default function ReservationDashboard() {
 
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: '70px 60px 90px 140px 90px 110px 1fr 100px 80px', 
+        gridTemplateColumns: '70px 60px 90px 140px 90px 110px 1fr 140px 80px', 
         padding: '12px 16px', 
         backgroundColor: '#ffffff', 
         borderBottom: '1px solid #f1f5f9',
@@ -638,7 +638,7 @@ export default function ReservationDashboard() {
         <div>담당자</div>
         <div>예약받은날짜</div>
         <div>요청사항</div>
-        <div>상태</div>
+        <div>상태 / 착석</div>
         <div style={{ textAlign: 'center' }}>관리</div>
       </div>
 
@@ -649,14 +649,15 @@ export default function ReservationDashboard() {
       ) : (
         list.map((item) => {
           const rowStyle = getRowStyle(item.status);
-          const normalizedStatus = item.status === 'confirmed' ? 'pending' : item.status;
+          const isSeated = item.status === 'seated';
+          const normalizedStatus = item.status === 'confirmed' || isSeated ? 'pending' : item.status;
 
           return (
             <div 
               key={item.id} 
               style={{ 
                 display: 'grid', 
-                gridTemplateColumns: '70px 60px 90px 140px 90px 110px 1fr 100px 80px', 
+                gridTemplateColumns: '70px 60px 90px 140px 90px 110px 1fr 140px 80px', 
                 alignItems: 'center',
                 padding: '14px 16px', 
                 borderBottom: '1px solid #f1f5f9',
@@ -675,32 +676,49 @@ export default function ReservationDashboard() {
               <div style={{ fontSize: '12px', opacity: 0.75 }}>{item.created_at ? item.created_at.substring(0, 10) : '-'}</div>
               <div style={{ fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.notes || '-'}</div>
 
-              <div>
+              {/* 상태 드롭다운 + 별도 착석 버튼 */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <select
                   value={normalizedStatus}
                   onChange={(e) => handleStatusChange(item.id, e.target.value)}
                   style={{
-                    padding: '4px 8px',
+                    padding: '4px 6px',
                     borderRadius: '6px',
                     fontSize: '12px',
                     fontWeight: '600',
                     border: '1px solid #d1d5db',
                     backgroundColor: 
-                      normalizedStatus === 'seated' ? '#ffffff' :
                       normalizedStatus === 'cancelled' ? '#fee2e2' :
                       normalizedStatus === 'noshow' ? '#f3e8ff' : '#ffffff',
                     color: 
-                      normalizedStatus === 'seated' ? '#9ca3af' :
+                      isSeated ? '#9ca3af' :
                       normalizedStatus === 'cancelled' ? '#991b1b' :
-                      normalizedStatus === 'noshow' ? '#6b21a8' : '#374151',
+                      normalizedStatus === 'noshow' ? '#6b21a8' : '#000000',
                     cursor: 'pointer'
                   }}
                 >
                   <option value="pending">예약</option>
-                  <option value="seated">착석</option>
                   <option value="cancelled">취소</option>
                   <option value="noshow">노쇼</option>
                 </select>
+
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange(item.id, isSeated ? 'pending' : 'seated')}
+                  style={{
+                    padding: '4px 8px',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: '600',
+                    border: isSeated ? '1px solid #d1d5db' : '1px solid #9ca3af',
+                    backgroundColor: isSeated ? '#f3f4f6' : '#ffffff',
+                    color: isSeated ? '#9ca3af' : '#000000',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  착석
+                </button>
               </div>
 
               {/* 관리 영역: 수정 버튼 */}
